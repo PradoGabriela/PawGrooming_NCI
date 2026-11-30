@@ -175,6 +175,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const type = queryType.value;
       const message = document.getElementById('message').value.trim();
       const date = document.getElementById('appointmentDate').value;
+      const time = document.getElementById('appointmentTime').value;
       const isDog = type === 'Dog';
       const sizeOrFur = document.getElementById(isDog ? 'dogSize' : 'catFur');
 
@@ -194,6 +195,7 @@ document.addEventListener("DOMContentLoaded", function () {
         setError('phone', !/^[+()\d\s-]{7,15}$/.test(phone) ? 'Please enter a valid phone number.' : ''),
         setError('queryType', !type ? 'Please choose an enquiry type.' : ''),
         setError('appointmentDate', dateMsg),
+        setError('appointmentTime', !time ? 'Please choose a preferred time.' : ''),
         setError('message', message.length < 10 ? 'Please write at least 10 characters.' : ''),
         sizeValid
       ];
@@ -216,9 +218,19 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       const chosen = new Date(document.getElementById('appointmentDate').value + 'T00:00:00')
         .toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      
+      const rawTime = document.getElementById('appointmentTime').value;
+      const [hours, minutes] = rawTime.split(':');
+      const timeDate = new Date();
+      timeDate.setHours(Number(hours), Number(minutes), 0, 0);
+      const formattedTime = timeDate.toLocaleTimeString('en-IE', {
+      hour: '2-digit',
+      minute: '2-digit'
+      });
+  
       document.getElementById('dialogText').textContent =
         'Thank you, ' + document.getElementById('name').value.trim() +
-        '. We received your request for ' + chosen + ' see you then.';
+        '. We received your request for ' + chosen + ' at ' + formattedTime +' see you then.';
       dialog.showModal();
       form.reset();
       form.querySelectorAll('.is-invalid').forEach((f) => f.classList.remove('is-invalid'));
